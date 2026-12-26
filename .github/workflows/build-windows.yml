@@ -1,0 +1,33 @@
+name: Build JARVIS for Windows
+
+on:
+  push:
+    paths:
+      - JARVIS-tweaked.zip
+      - .github/workflows/build-windows.yml
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Inno Setup
+        run: choco install innosetup --version=6.3.3 --allow-downgrade -y
+        shell: cmd
+      - name: Extract application
+        run: Expand-Archive -Path JARVIS-tweaked.zip -DestinationPath jarvis
+      - name: Build installer
+        run: .\Build-JARVIS.cmd
+        shell: cmd
+        working-directory: jarvis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Setup
+          path: |
+            jarvis/release/JARVIS-Setup.exe
+            jarvis/release/SHA256SUMS.txt
+          if-no-files-found: error
